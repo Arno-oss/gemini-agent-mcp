@@ -168,7 +168,7 @@ async function run() {
     const { devices } = await devsRes.json();
     assert.equal(devices.length, 2);
     assert.ok(devices.every((d) => d.online));
-    assert.ok(devices.every((d) => d.clientVersion === "v0.1.6"));
+    assert.ok(devices.every((d) => d.clientVersion === "v0.1.8"));
 
     console.log("4. Verifying per-device token isolation & custom password update...");
     const crossAuth = await mcpCall(cfg2.mcpUrl, "initialize", {}, cfg1.gatewayToken);

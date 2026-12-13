@@ -11,7 +11,7 @@ import { loadConfigFile, saveConfigFile, type ClientConfig } from "./config.js";
 import { killAllBackgroundJobs } from "./jobs.js";
 import { handleToolRequest } from "./tools.js";
 
-const CLIENT_VERSION = "v0.1.6";
+const CLIENT_VERSION = "v0.1.8";
 const HEARTBEAT_TIMEOUT_MS = 75_000;
 
 export interface RelayClientOptions {

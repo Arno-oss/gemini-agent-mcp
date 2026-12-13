@@ -27,6 +27,7 @@ type Options struct {
 	Name                 string
 	ConfigPath           string
 	SaveConnectionFields bool
+	ProxyURL             string
 	SkillsConfig         *protocol.SkillsConfigHint
 }
 
@@ -97,10 +98,14 @@ func (c *Client) persistAssigned(assigned protocol.DeviceAssignedPayload) {
 		McpURL:             assigned.McpURL,
 		GatewayToken:       assigned.GatewayToken,
 		GatewayHeaderName:  assigned.GatewayHeaderName,
+		ProxyURL:           existing.ProxyURL,
 		EnableSkills:       existing.EnableSkills,
 		AutoDiscoverSkills: existing.AutoDiscoverSkills,
 		SkillsDirs:         existing.SkillsDirs,
 		UpdatedAt:          time.Now().UTC().Format(time.RFC3339),
+	}
+	if c.opts.SaveConnectionFields && c.opts.ProxyURL != "" {
+		next.ProxyURL = c.opts.ProxyURL
 	}
 	if err := config.SaveConfig(c.opts.ConfigPath, next); err != nil {
 		fmt.Fprintf(os.Stderr, "[gemini-mcp] Warning: failed to persist config: %v\n", err)
@@ -123,13 +128,29 @@ func (c *Client) Run(ctx context.Context) {
 			return
 		}
 
-		fmt.Printf("[gemini-mcp] Connecting to %s (deviceId=%s, name=%q)...\n", wsURL, c.opts.DeviceID, c.opts.Name)
+		proxyFn, err := buildProxyFunc(c.opts.ProxyURL)
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "[gemini-mcp] Invalid proxy configuration: %v\n", err)
+			return
+		}
+
+		proxyNote := ""
+		if probeReq, probeErr := http.NewRequest(http.MethodGet, wsURL, nil); probeErr == nil {
+			if pURL, pErr := proxyFn(probeReq); pErr != nil {
+				fmt.Fprintf(os.Stderr, "[gemini-mcp] Proxy resolution error: %v\n", pErr)
+			} else if pURL != nil {
+				proxyNote = fmt.Sprintf(", proxy=%s", formatProxyForLog(pURL))
+			}
+		}
+
+		fmt.Printf("[gemini-mcp] Connecting to %s (deviceId=%s, name=%q%s)...\n", wsURL, c.opts.DeviceID, c.opts.Name, proxyNote)
 		headers := http.Header{}
 		headers.Set("X-Client-Token", c.opts.Token)
 		headers.Set("X-Device-Id", c.opts.DeviceID)
 
 		dialer := websocket.Dialer{
 			HandshakeTimeout: 15 * time.Second,
+			Proxy:            proxyFn,
 		}
 		conn, resp, err := dialer.DialContext(ctx, wsURL, headers)
 		if err != nil {

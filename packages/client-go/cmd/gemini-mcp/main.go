@@ -59,9 +59,10 @@ Options:
   --token <token>     Client registration token (or env GEMINI_MCP_CLIENT_TOKEN)
   --device-id <id>    Explicit unique device ID (auto-generated & saved if omitted)
   --name <label>      Display name for this device (defaults to hostname)
+  --proxy <url>       Proxy URL (http://, https://, socks5://, socks5h://, or 'direct'; env GEMINI_MCP_PROXY / HTTPS_PROXY / ALL_PROXY / Windows system proxy)
   --skills            Enable read-only local Agent Skills discovery (~/.agents/skills, etc.)
   --skills-dir <dirs> Comma-separated custom Agent Skills root directories (implies --skills)
-  --save              Persist CLI --url / --token / --name / --skills overrides into config file
+  --save              Persist CLI --url / --token / --name / --proxy / --skills overrides into config file
   --help              Show this help message
 `)
 }
@@ -148,6 +149,7 @@ func main() {
 		deviceID = config.GenerateDeviceID()
 	}
 	deviceName := firstNonEmpty(values["name"], os.Getenv("GEMINI_MCP_CLIENT_NAME"), fileConfig.DeviceName, hostname)
+	proxyURL := firstNonEmpty(values["proxy"], os.Getenv("GEMINI_MCP_PROXY"), fileConfig.ProxyURL)
 
 	prompted := false
 	if (serverURL == "" || clientToken == "") && isInteractiveTTY() {
@@ -223,6 +225,9 @@ func main() {
 		nextCfg.ClientToken = clientToken
 		nextCfg.DeviceID = deviceID
 		nextCfg.DeviceName = deviceName
+		if proxyURL != "" {
+			nextCfg.ProxyURL = proxyURL
+		}
 		if skillsConfigHint != nil {
 			nextCfg.EnableSkills = skillsConfigHint.Enabled
 			nextCfg.AutoDiscoverSkills = skillsConfigHint.AutoDiscover
@@ -251,6 +256,7 @@ func main() {
 		Name:                 deviceName,
 		ConfigPath:           configPath,
 		SaveConnectionFields: shouldSave,
+		ProxyURL:             proxyURL,
 		SkillsConfig:         skillsConfigHint,
 	})
 	client.Run(ctx)

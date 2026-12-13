@@ -149,6 +149,8 @@ gemini-mcp --config /path/to/config.json
 gemini-mcp init --url https://your-gateway.example.com --token <CLIENT_TOKEN> --name server-01
 ```
 
+在代理环境下，客户端会自动遵循 `HTTPS_PROXY` / `HTTP_PROXY` / `ALL_PROXY` / `NO_PROXY` 环境变量及 Windows 系统代理，也支持通过 `--proxy <url>` 显式指定（如 `http://127.0.0.1:7890`、`socks5://127.0.0.1:1080`，或使用 `--proxy direct` 强制直连）。
+
 ## Gemini 侧 MCP 配置
 
 ### Gemini Web（`gemini.google.com`）

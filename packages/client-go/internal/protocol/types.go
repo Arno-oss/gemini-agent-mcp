@@ -40,7 +40,7 @@ type SkillsConfigHint struct {
 }
 
 // ClientVersion can be overridden via -ldflags at build time.
-var ClientVersion = "v0.1.6"
+var ClientVersion = "v0.1.8"
 
 type ClientHelloPayload struct {
 	Type          string            `json:"type"`

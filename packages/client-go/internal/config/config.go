@@ -17,6 +17,7 @@ type ClientConfig struct {
 	McpURL             string   `json:"mcpUrl,omitempty"`
 	GatewayToken       string   `json:"gatewayToken,omitempty"`
 	GatewayHeaderName  string   `json:"gatewayHeaderName,omitempty"`
+	ProxyURL           string   `json:"proxyUrl,omitempty"`
 	EnableSkills       *bool    `json:"enableSkills,omitempty"`
 	AutoDiscoverSkills *bool    `json:"autoDiscoverSkills,omitempty"`
 	SkillsDirs         []string `json:"skillsDirs,omitempty"`

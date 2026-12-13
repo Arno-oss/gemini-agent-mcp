@@ -149,6 +149,8 @@ gemini-mcp --config /path/to/config.json
 gemini-mcp init --url https://your-gateway.example.com --token <CLIENT_TOKEN> --name server-01
 ```
 
+Proxy environments are supported automatically via `HTTPS_PROXY` / `HTTP_PROXY` / `ALL_PROXY` / `NO_PROXY` and the Windows system proxy settings, or can be set explicitly with `--proxy <url>` (e.g. `http://127.0.0.1:7890`, `socks5://127.0.0.1:1080`, or `direct` to bypass).
+
 ## Gemini MCP configuration
 
 ### Gemini Web (`gemini.google.com`)
